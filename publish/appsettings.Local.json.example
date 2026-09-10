@@ -1,0 +1,8 @@
+{
+  "Api": {
+    "BaseUrl": "https://carehr02-mgl-api.2bsolu.com",
+    "CreateRfidCardPath": "/api/rfid/cards",
+    "DefaultStatus": 4,
+    "DefaultIsActive": true
+  }
+}
