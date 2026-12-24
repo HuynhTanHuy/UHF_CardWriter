@@ -8,14 +8,18 @@ public sealed class InMemoryWriterAuthSession : IWriterAuthSession
 {
     private readonly object _gate = new();
     private string? _token;
+    private string? _refreshToken;
 
-    public void SetToken(string token)
+    public void SetToken(string token, string? refreshToken = null)
     {
         if (string.IsNullOrWhiteSpace(token))
             throw new ArgumentException("Token is required.", nameof(token));
 
         lock (_gate)
+        {
             _token = token.Trim();
+            _refreshToken = refreshToken;
+        }
 
         AuthHttpDiag.LogAuthSession("InMemoryWriterAuthSession.SetToken", _token);
     }
@@ -35,10 +39,22 @@ public sealed class InMemoryWriterAuthSession : IWriterAuthSession
         }
     }
 
+    public bool TryGetRefreshToken(out string refreshToken)
+    {
+        lock (_gate)
+        {
+            refreshToken = _refreshToken ?? string.Empty;
+            return refreshToken.Length > 0;
+        }
+    }
+
     public void ClearToken()
     {
         lock (_gate)
+        {
             _token = null;
+            _refreshToken = null;
+        }
     }
 
     public bool HasToken

@@ -4,6 +4,7 @@ using CareHR.UhfCardWriter.Application.Abstractions;
 using CareHR.UhfCardWriter.Application.Devices;
 using CareHR.UhfCardWriter.Application.Models;
 using CareHR.UhfCardWriter.Application.Services;
+using CareHR.UhfCardWriter.Infrastructure.Auth;
 using CareHR.UhfCardWriter.Infrastructure.Diagnostics;
 
 namespace CareHR.UhfCardWriter.Infrastructure.Registration;
@@ -35,7 +36,7 @@ public sealed class HttpCardRegistrarAdapter : ICardRegistrar, IDisposable
     private readonly bool _ownsHttp;
 
     public HttpCardRegistrarAdapter(CareHrCardApiOptions options, IWriterAuthSession authSession)
-        : this(options, authSession, new HttpClient(), ownsHttp: true)
+        : this(options, authSession, new HttpClient(new RefreshTokenHandler(options, authSession)), ownsHttp: true)
     {
     }
 

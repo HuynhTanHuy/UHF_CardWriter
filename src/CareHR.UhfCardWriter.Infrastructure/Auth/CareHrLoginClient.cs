@@ -80,7 +80,7 @@ public sealed class CareHrLoginClient : ICareHrLoginClient, IDisposable
             if (statusCode >= 500)
                 return CareHrLoginResult.Fail($"CareHR server error (HTTP {statusCode}). Thử lại sau hoặc liên hệ IT.");
 
-            if (!TryParseLoginResponse(text, out var token, out var apiMessage, out var successFlag))
+            if (!TryParseLoginResponse(text, out var token, out var refreshToken, out var apiMessage, out var successFlag))
             {
                 if (statusCode is >= 400 and < 500)
                     return CareHrLoginResult.Fail("Tên đăng nhập hoặc mật khẩu không đúng.");
@@ -95,7 +95,7 @@ public sealed class CareHrLoginClient : ICareHrLoginClient, IDisposable
                         : apiMessage);
             }
 
-            return CareHrLoginResult.Ok(token.Trim());
+            return CareHrLoginResult.Ok(token.Trim(), refreshToken: refreshToken);
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
@@ -122,13 +122,16 @@ public sealed class CareHrLoginClient : ICareHrLoginClient, IDisposable
             _http.Dispose();
     }
 
-    private static bool TryParseLoginResponse(
+    /// <summary>Reads the response of <c>/api/auth/login</c> and <c>/api/auth/refresh</c> (same envelope).</summary>
+    internal static bool TryParseLoginResponse(
         string? text,
         out string? token,
+        out string? refreshToken,
         out string? message,
         out bool success)
     {
         token = null;
+        refreshToken = null;
         message = null;
         success = false;
 
@@ -160,6 +163,12 @@ public sealed class CareHrLoginClient : ICareHrLoginClient, IDisposable
                 token = tokenEl.GetString();
                 if (!string.IsNullOrWhiteSpace(token))
                     success = true;
+
+                if (TryGetPropertyIgnoreCase(dataEl, "refreshToken", out var refreshEl) &&
+                    refreshEl.ValueKind == JsonValueKind.String)
+                {
+                    refreshToken = refreshEl.GetString();
+                }
             }
 
             return true;

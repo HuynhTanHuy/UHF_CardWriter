@@ -20,7 +20,9 @@ Living document — phase reports archived under docs/archive/.
 
 Config keys: `Api.BaseUrl`, `Api.CreateRfidCardPath` (default `/api/rfid/cards`). JWT is **not** in config — see [Configuration.md](Configuration.md).
 
-Login (Writer): `POST {BaseUrl}/api/auth/login` with `{ "username", "password" }` → `data.token`.
+Login (Writer): `POST {BaseUrl}/api/auth/login` with `{ "username", "password" }` → `data.token` (15 minutes) and `data.refreshToken`.
+
+On 401 the Writer calls `POST {BaseUrl}/api/auth/refresh` with `{ "refreshToken" }` and repeats the request; it asks for login again only when the session has ended.
 
 ---
 

@@ -150,7 +150,7 @@ public sealed class LoginForm : Form
                 return;
             }
 
-            _authSession.SetToken(result.Token);
+            _authSession.SetToken(result.Token, result.RefreshToken);
             _lblStatus.ForeColor = UiColors.Success;
             _lblStatus.Text = "Status: Đăng nhập thành công";
             DialogResult = DialogResult.OK;
